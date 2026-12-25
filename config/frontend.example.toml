@@ -1,0 +1,26 @@
+# /etc/sbx/frontend.toml（root:frontend 0640）のひな形
+# <...> の値を、使用する環境に合わせて置き換える。
+
+[discord]
+guild_id = "<サーバーのID>"
+control_channel_id = "<操作用チャンネルのID>"
+status_channel_id = "<状態表示用チャンネルのID>"
+
+[task]
+models = ["opus", "sonnet"]        # /task で選択できるモデル（25個まで）。空の場合は /task を登録しない
+
+[confirm]
+timeout_seconds = 120              # 確認ボタンを表示する時間。dispatch.toml の同じ項目と一致させる
+
+[socket]
+path = "/run/sbx/dispatch.sock"    # dispatch への接続口
+reconnect_seconds = 5              # 接続が切れてから、再接続するまでの時間
+
+[status]
+debounce_seconds = 5               # 状態の表示を更新する間隔。短時間の変更をまとめて反映する
+
+[notice]
+body_chars = 1500                  # 結果の通知に含める文字数
+
+[paths]
+state = "/var/lib/sbx-frontend/state.json"  # 状態表示に使う情報の保存先

@@ -1,0 +1,33 @@
+# /etc/systemd/system/supervisor.service（root:root 0644）
+# 指示の確認、AIの起動、成果物の検査、電源の操作を行う管理プログラム
+# 時刻の同期を待つために、systemd-time-wait-sync.service を有効にしておく。
+
+[Unit]
+Description=Sandbox PC supervisor (board bot, Drive, AI task runner)
+Wants=network-online.target
+After=network-online.target time-sync.target nftables.service
+# 10分間に5回異常終了したら、電源を切る
+StartLimitIntervalSec=10min
+StartLimitBurst=5
+FailureAction=poweroff
+
+[Service]
+Type=exec
+User=supervisor
+Group=supervisor
+ExecStart=/opt/supervisor/venv/bin/sbx-supervisor
+Restart=on-failure
+RestartSec=10s
+# 認証情報は、このサービスにだけ渡す
+LoadCredential=discord-board-linux-token:/etc/supervisor/credentials/discord-board-linux-token
+LoadCredential=google-oauth-client:/etc/supervisor/credentials/google-oauth-client
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ReadWritePaths=/var/lib/supervisor /srv/ai-inbox
+# 作成するファイルの権限を 0640 にする（ai が読めるようにするため）
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

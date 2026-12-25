@@ -1,0 +1,27 @@
+# /etc/systemd/system/frontend.service（root:root 0644）
+# Discordのコマンドと確認ボタンを受け付け、dispatch に渡す。
+
+[Unit]
+Description=Sandbox PC frontend (chat bot)
+Wants=network-online.target
+After=network-online.target dispatch.service
+
+[Service]
+Type=exec
+User=frontend
+Group=frontend
+ExecStart=/opt/sbx/venv/bin/sbx-frontend
+Restart=always
+RestartSec=10s
+LoadCredential=discord-frontend-token:/etc/sbx/credentials/discord-frontend-token
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+# 状態表示に使う情報（/var/lib/sbx-frontend、frontend:frontend 0700）
+StateDirectory=sbx-frontend
+StateDirectoryMode=0700
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

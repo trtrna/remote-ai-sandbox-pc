@@ -1,0 +1,31 @@
+# /etc/systemd/system/dispatch.service（root:root 0644）
+# 作業の順番と状態を管理し、PCに指示を送る。
+# 時刻の同期を待つために、systemd-time-wait-sync.service を有効にしておく。
+
+[Unit]
+Description=Sandbox PC dispatch (state, queue, board bot (Pi), WoL, boot report)
+Wants=network-online.target
+After=network-online.target time-sync.target nftables.service
+
+[Service]
+Type=exec
+User=dispatch
+Group=dispatch
+ExecStart=/opt/sbx/venv/bin/sbx-dispatch
+Restart=always
+RestartSec=10s
+# PCに指示を送るBotのトークン。このサービスにだけ渡す
+LoadCredential=discord-board-pi-token:/etc/sbx/credentials/discord-board-pi-token
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+# 作業の状態と履歴のデータベース（/var/lib/sbx、dispatch:dispatch 0700）
+StateDirectory=sbx
+StateDirectoryMode=0700
+# ソケットのディレクトリ（tmpfiles.d で作成する）
+ReadWritePaths=/run/sbx
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

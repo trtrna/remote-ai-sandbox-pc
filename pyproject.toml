@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbx"
+version = "0.0.0"
+description = "AIが自律的に作業するための、分離されたPC環境を管理するプログラム"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+# Raspberry Pi
+sbx-dispatch = "sbx.pi.dispatch_main:main"
+sbx-frontend = "sbx.pi.frontend_main:main"
+# 作業用Linux
+sbx-supervisor = "sbx.linux.supervisor_main:main"
+sbx-drive-login = "sbx.linux.drive_login:main"
+
+[project.optional-dependencies]
+# Raspberry Pi：frontend と dispatch
+pi = [
+    "discord.py>=2.4",
+    "aiohttp>=3.9",
+]
+# 作業用Linux：supervisor
+# google-auth-oauthlib は、Google Driveの認証（sbx-drive-login）で使う
+linux = [
+    "discord.py>=2.4",
+    "google-api-python-client>=2.100",
+    "google-auth>=2.23",
+    "google-auth-oauthlib>=1.1",
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "W",
+    "F",    # pyflakes
+    "I",    # import の順番
+    "B",    # bugbear
+    "UP",   # 新しい構文への更新
+    "S",    # bandit（shell=True の使用などを検出する）
+    "RUF",
+]
+ignore = [
+    # 日本語の全角記号を許可する
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # コマンドは引数のリストで実行している。shell=True は S602 で検出する
+    "S603",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # テストでの assert を許可する
+    "S105",  # テスト用の値を、パスワードとして検出しない
+    "S106",
+]
+
+[tool.ruff.format]
+quote-style = "double"

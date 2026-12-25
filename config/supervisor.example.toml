@@ -1,0 +1,66 @@
+# /etc/supervisor/config.toml（root:supervisor 0640）のひな形
+# <...> の値を、使用する環境に合わせて置き換える。
+# 認証情報は記載しない（/etc/supervisor/credentials/ に保存する）。
+
+[discord]
+guild_id = "<サーバーのID>"
+board_channel_id = "<連絡用チャンネルのID>"
+pi_board_bot_id = "<dispatchのBotのユーザーID>"   # このBotの投稿だけを指示として受け付ける
+
+[timing]
+expires_skew_seconds = 120              # 有効期限の判定で許容する、時計のずれ
+discord_connect_timeout_seconds = 300   # Discordに接続できない場合に、電源を切るまでの時間
+hello_reply_timeout_seconds = 300       # 起動の連絡に応答がない場合に、電源を切るまでの時間
+next_task_timeout_seconds = 300         # 作業の終了後、次の指示を待つ時間
+service_poll_seconds = 10               # AIの作業が終了したかを確認する間隔
+ai_exit_timeout_seconds = 30            # AIのプロセスがすべて終了するのを待つ時間。超えた場合はエラーとする
+
+[allowlist]
+instruction_folder_ids = []        # 指示を保存するGoogle DriveのフォルダーのID（直下のファイルだけを許可する）
+spec_folder_ids = []               # 仕様を保存するGoogle DriveのフォルダーのID（直下のファイルだけを許可する）
+models = ["opus", "sonnet"]        # 使用を許可するモデル。frontend.toml の [task] models と一致させる
+
+[capacity]
+min_free_disk_gb = 50              # 作業の開始に必要な空き容量
+
+[limits]                           # 成果物と報告の上限
+max_total_bytes = 1_073_741_824    # 成果物の合計サイズ（1GiB）
+max_files = 5000                   # ファイル数
+max_filename_length = 200          # ファイル名の文字数
+max_report_chars = 20000           # 報告の文字数
+summary_chars = 500                # Discordに投稿する要約の文字数
+max_warning_chars = 200            # 警告1件の文字数
+max_warnings = 20                  # 警告の件数。超えた分は件数だけを表示する
+drive_warn_bytes = 12_884_901_888  # Google Driveの使用量がこの値を超えたら警告する（12GiB）
+
+[notices]                          # 連絡用チャンネルに投稿するお知らせ
+no_instruction = "指示がないので電源を切ります"
+seat0_session = "画面にログインしている人がいるので、電源を切らずに待ちます"
+# {task_id} は作業IDに置き換わる
+broken_record = "タスクの記録 {task_id} が壊れていたので、別の名前に移しました。この task_id は処理済みとして扱います"
+
+[outcome]
+# AIの出力（claude.json）にこの文字列が含まれていたら、利用上限に達したと判定する。
+# 空の場合は判定しない
+limit_markers = []
+
+[drive]
+reports_folder = "sbx-reports"     # 報告を保存するフォルダー
+artifacts_folder = "sbx-artifacts" # 成果物を保存するフォルダー
+upload_chunk_mb = 8                # 分割アップロードの1回あたりのサイズ
+retries = 3                        # 一時的なエラーで再試行する回数
+http_timeout_seconds = 60          # 1回の通信の制限時間
+
+[paths]
+records = "/var/lib/supervisor/tasks"                 # 作業の記録
+staging = "/var/lib/supervisor/staging"               # 成果物を検査するための一時領域
+drive_token = "/var/lib/supervisor/drive-token.json"  # Google Driveの更新トークン
+inbox = "/srv/ai-inbox"                               # AIに渡す指示と仕様
+outbox = "/srv/ai-outbox"                             # AIの報告と成果物
+
+[system]
+command_timeout_seconds = 30       # 状態の確認や電源の操作を待つ時間
+start_timeout_seconds = 120        # サービスの起動を待つ時間
+# 空き容量を調べるパス。supervisor は /home にアクセスできないため、
+# /home と同じファイルシステムにあるパスを指定する
+free_disk_path = "/var/lib/supervisor"

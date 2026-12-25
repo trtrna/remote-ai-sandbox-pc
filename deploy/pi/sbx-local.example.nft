@@ -1,0 +1,7 @@
+# /etc/nftables.d/sbx-local.nft（root:root 0644）のひな形
+# <...> の値を、使用する環境に合わせて置き換える。dispatch.toml の [machine] と一致させる。
+define HOME_LAN = <家庭内LANのアドレス範囲（例：192.0.2.0/24）>
+define WINDOWS_IP = <WindowsのIPアドレス>
+define BOOT_REPORT_PORT = 8080
+define WOL_BROADCAST = 255.255.255.255
+define WOL_PORT = 9

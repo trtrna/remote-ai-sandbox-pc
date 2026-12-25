@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: ruff、pytest（Python ${{ matrix.python-version }}）
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 対応する最も古いバージョンと、新しいバージョンで確認する
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: 依存パッケージをインストール
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,pi,linux]"
+      - name: ruff check
+        run: ruff check .
+      - name: ruff format --check
+        run: ruff format --check .
+      - name: pytest
+        run: pytest
+
+  gitleaks:
+    name: 認証情報の検査（gitleaks、全履歴）
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.28.0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks をインストール
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "${base}/${tarball}"
+          curl -fsSLO "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " ${tarball}\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "${tarball}" gitleaks
+          mkdir -p "${RUNNER_TEMP}/bin"
+          mv gitleaks "${RUNNER_TEMP}/bin/"
+          rm -f "${tarball}" "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          echo "${RUNNER_TEMP}/bin" >> "${GITHUB_PATH}"
+      - name: gitleaks git
+        # 検出した値は、ログに表示しない
+        run: gitleaks git --redact --verbose .
+
+  systemd-verify:
+    name: systemd-analyze verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: systemd-analyze verify
+        # 警告が1つでもあれば失敗とする
+        run: |
+          systemd-analyze --version
+          bash deploy/linux/verify-units.sh
+          bash deploy/pi/verify-units.sh
+
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: shellcheck（すべての *.sh）
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git ls-files '*.sh')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "シェルスクリプトはまだありません"
+            exit 0
+          fi
+          shellcheck --version
+          shellcheck "${files[@]}"
+
+  powershell:
+    name: PSScriptAnalyzer、Pester
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: PSScriptAnalyzer
+        # 警告が1つでもあれば失敗とする
+        shell: pwsh
+        run: |
+          Import-Module PSScriptAnalyzer
+          $found = 'deploy/windows', 'tests/windows', 'config/reporter.example.psd1' |
+            ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Warning, Error, Information }
+          $found | Format-Table -AutoSize RuleName, ScriptName, Line, Message | Out-String -Width 200
+          if ($found) { exit 1 }
+      - name: Pester
+        shell: pwsh
+        run: |
+          Import-Module Pester -MinimumVersion 5.0 -MaximumVersion 5.99
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tests/windows'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config

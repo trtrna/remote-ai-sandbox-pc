@@ -1,0 +1,33 @@
+# /etc/systemd/system/ai-task.service（root:root 0644）
+# Claude Codeを ai ユーザーで実行する。必要なときに supervisor が起動する。
+
+[Unit]
+Description=Sandbox PC AI task (Claude Code as user ai)
+After=nftables.service
+
+[Service]
+# oneshot では RuntimeMaxSec が機能しない
+Type=exec
+User=ai
+Group=ai
+# 先頭の + は、root として実行する指定
+ExecStartPre=+/usr/local/lib/ai-task/check-firewall.sh
+ExecStartPre=+/usr/local/lib/ai-task/cleanup.sh
+ExecStart=/usr/local/lib/ai-task/run.sh
+# AIがグループや権限を変更しても supervisor が読めるように、元に戻す
+ExecStopPost=+/usr/bin/chgrp -R -h supervisor /srv/ai-outbox
+ExecStopPost=+/usr/bin/chmod -R g+rX /srv/ai-outbox
+LoadCredential=claude-oauth-token:/etc/ai-task/credentials/claude-oauth-token
+# 残しておく作業の数
+Environment=AI_TASK_KEEP_RUNS=3
+# Claude Codeの場所。使用する環境に合わせて変更する
+Environment=CLAUDE_BIN=/usr/bin/claude
+RuntimeMaxSec=1800
+KillMode=mixed
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/ai /srv/ai-outbox
+# 作成するファイルの権限を 0640 にする
+UMask=0027

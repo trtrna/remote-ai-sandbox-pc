@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<title id="t">サンドボックスPCの構成図</title>
+<desc id="d">利用者がDiscordで指示すると、Raspberry Piが受け付け、PCを起動する。PCの作業用Linuxではsupervisorが指示を確かめ、Claude Codeに作業を渡す。指示と成果はGoogle Driveに置く。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect width="1100" height="470" rx="12" fill="#ffffff"/>
+<g stroke-width="1.5">
+<rect x="255" y="25" width="235" height="325" rx="10" fill="#fdf2f8" stroke="#db2777"/>
+<rect x="650" y="25" width="430" height="345" rx="10" fill="#f8fafc" stroke="#64748b"/>
+<rect x="665" y="125" width="400" height="230" rx="8" fill="#ecfdf5" stroke="#059669"/>
+<g fill="#ffffff">
+<rect x="20" y="70" width="150" height="90" rx="8" stroke="#475569"/>
+<rect x="20" y="360" width="150" height="90" rx="8" stroke="#475569"/>
+<rect x="270" y="70" width="205" height="90" rx="8" stroke="#db2777"/>
+<rect x="270" y="210" width="205" height="125" rx="8" stroke="#db2777"/>
+<rect x="665" y="65" width="400" height="45" rx="8" stroke="#2563eb"/>
+<rect x="680" y="170" width="180" height="170" rx="8" stroke="#059669"/>
+<rect x="920" y="170" width="130" height="170" rx="8" stroke="#059669"/>
+</g></g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-start="url(#a)" marker-end="url(#a)">
+<path d="M172 115H268"/><path d="M95 162V358"/><path d="M372 162V208"/><path d="M477 240H678"/><path d="M862 255H918"/><path d="M770 342V405H172"/>
+</g>
+<path d="M477 310H648" stroke="#475569" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+<g fill="#0f172a" font-size="16" font-weight="700" text-anchor="middle">
+<text x="372" y="51">Raspberry Pi（常時稼働）</text><text x="865" y="51">PC（どちらか一方のOSで起動）</text><text x="865" y="152">作業用Linux</text>
+<text x="95" y="107">利用者</text><text x="95" y="399">Google Drive</text><text x="372" y="99">frontend</text><text x="372" y="241">dispatch</text><text x="770" y="205">supervisor</text><text x="985" y="205">Claude Code</text>
+</g>
+<g fill="#334155" font-size="14" text-anchor="middle">
+<text x="95" y="132">スマホのDiscord</text><text x="95" y="424">指示・仕様・成果</text>
+<text x="372" y="123">コマンドの受付</text><text x="372" y="144">結果の通知</text>
+<text x="372" y="267">指示した人の確認</text><text x="372" y="290">作業の順番と状態の管理</text><text x="372" y="313">PCの起動</text>
+<text x="865" y="93"><tspan font-weight="700" fill="#0f172a">Windows</tspan>　普段使い（暗号化して分離）</text>
+<text x="770" y="233">指示の確認</text><text x="770" y="257">AIの起動</text><text x="770" y="281">成果の検査と保存</text><text x="770" y="305">電源の操作</text>
+<text x="985" y="233">作業だけを行う</text><text x="985" y="257">電源の操作や</text><text x="985" y="281">Discord・Driveの</text><text x="985" y="305">権限なし</text>
+</g>
+<g fill="#475569" font-size="13" text-anchor="middle">
+<text x="212" y="104">Discord</text><text x="570" y="210">Discordの</text><text x="570" y="229">連絡用チャンネル</text><text x="563" y="300">起動の信号（WoL）</text><text x="890" y="246">指示</text><text x="890" y="275">成果</text><text x="470" y="396">指示を読み、成果を保存</text>
+<text x="103" y="255" text-anchor="start">指示を置き、</text><text x="103" y="273" text-anchor="start">成果を受け取る</text>
+</g>
+</svg>

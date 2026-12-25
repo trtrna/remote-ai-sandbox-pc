@@ -1,0 +1,47 @@
+# /etc/sbx/dispatch.toml（root:dispatch 0640）のひな形
+# <...> の値を、使用する環境に合わせて置き換える。
+
+[discord]
+board_channel_id = "<連絡用チャンネルのID>"
+linux_board_bot_id = "<supervisorのBotのユーザーID>"   # このBotの投稿だけを報告として受け付ける
+
+[machine]
+wol_mac = "<PCの有線LANのMACアドレス>"
+wol_repeat = 3                     # 起動の信号を送る回数
+wol_interval_seconds = 2           # 起動の信号を送る間隔
+wol_broadcast = "255.255.255.255"  # 起動の信号の宛先
+wol_port = 9
+windows_ip = "<WindowsのIPアドレス>"
+boot_report_host = "0.0.0.0"       # 起動の報告を待ち受けるアドレス。接続元はファイアウォールで制限する
+boot_report_port = 8080
+
+[queue]
+task_expires_seconds = 300         # 指示の有効期限
+shutdown_expires_seconds = 120     # 電源オフの指示の有効期限。応答がなければ取り消す
+queue_ttl_hours = 24               # 予約した作業の有効期限
+no_response_minutes = 40           # 応答がないと判断するまでの時間
+transient_retry_limit = 3          # 一時的な理由で拒否された場合に、取り消すまでの回数
+awaiting_boot_minutes = 15         # Windowsの起動報告を待つ時間
+check_seconds = 30                 # 期限を確認する間隔
+
+[confirm]
+timeout_seconds = 120              # 確認ボタンの有効期限。frontend.toml の同じ項目と一致させる
+
+[paths]
+state = "/var/lib/sbx/state.sqlite3"  # 作業の状態と履歴のデータベース
+people = "/etc/sbx/people.toml"       # 利用者の登録
+
+[board]
+catchup_limit = 100                # 起動時にさかのぼって読み込む投稿の件数
+
+[socket]
+path = "/run/sbx/dispatch.sock"    # frontend からの接続口
+
+[status]
+recent_finished = 3                # 状態の表示に含める、終了した作業の件数
+
+[limits]                           # データベースに保存する文字数と件数の上限
+summary_chars = 500                # 要約の文字数
+max_warning_chars = 200            # 警告1件の文字数
+max_warnings = 20                  # 警告の件数
+max_reference_chars = 200          # ファイルの版や保存先のIDの文字数

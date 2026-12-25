@@ -1,0 +1,35 @@
+# 設定と認証情報（ひな形だけを含める）
+config/*
+!config/*.example.toml
+!config/*.example.psd1
+sbx-local.nft
+people.toml
+*-token
+drive-token.json
+google-oauth-client
+*.credentials.json
+credentials/
+*.token
+*token*.txt
+.env
+.env.*
+client_secret*.json
+*.pem
+*.key
+
+# データベースとログ
+*.db
+*.sqlite3
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,18 @@
+# /etc/systemd/system/sbx-wol-link.service（root:root 0644）
+# 電源を切る直前に、有線LANを有効にする。
+# 無効のまま電源を切ると、Wake-on-LANで起動できない。IPアドレスは割り当てない。
+# 有線LANの名前（enp5s0）は、使用する環境に合わせて変更する。
+
+[Unit]
+Description=Sandbox PC: raise the wired link at power off so Wake-on-LAN works
+# 停止は起動と逆の順番で行われるため、有線LANを有効にする間もファイアウォールは動作している
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=/usr/bin/ip link set dev enp5s0 arp off up
+
+[Install]
+WantedBy=multi-user.target

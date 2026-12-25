@@ -1,0 +1,12 @@
+// /etc/polkit-1/rules.d/50-sbx-supervisor.rules（root:root 0644）
+// 段階1：電源オフだけを許可する
+polkit.addRule(function (action, subject) {
+  if (subject.user !== "supervisor") return polkit.Result.NOT_HANDLED;
+
+  if (action.id === "org.freedesktop.login1.power-off" ||
+      action.id === "org.freedesktop.login1.power-off-multiple-sessions") {
+    return polkit.Result.YES;
+  }
+
+  return polkit.Result.NOT_HANDLED;
+});

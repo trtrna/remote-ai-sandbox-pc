@@ -1,0 +1,7 @@
+# /etc/sbx/people.toml（root:dispatch 0640）のひな形
+# 操作を許可する利用者を登録する。変更するには、Raspberry Piにログインして編集する。
+
+[[person]]
+id = "owner"                       # 利用者を区別するための名前
+role = "admin"                     # admin：すべての操作、viewer：状態の確認だけ
+discord_id = "<利用者のDiscordのユーザーID>"

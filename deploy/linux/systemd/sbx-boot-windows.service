@@ -1,0 +1,9 @@
+# /etc/systemd/system/sbx-boot-windows.service（root:root 0644）
+# 次回の起動先をWindowsに変更する。再起動は、応答を送った後に supervisor が行う。
+
+[Unit]
+Description=Set BootNext to Windows Boot Manager after checking Boot0001
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/sbx/boot-windows.sh

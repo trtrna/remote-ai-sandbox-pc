@@ -1,0 +1,8 @@
+# 実機に置くファイルは、Windows で取り出しても改行を LF のままにする（CRLF だと bash や systemd が読めない）
+*.sh text eol=lf
+deploy/linux/** text eol=lf
+deploy/pi/** text eol=lf
+# Windows に置くファイルは、取り出したときに CRLF にする（PowerShell はどちらでも読めるが、メモ帳で見やすい）
+deploy/windows/** text eol=crlf
+*.ps1 text eol=crlf
+*.psd1 text eol=crlf
